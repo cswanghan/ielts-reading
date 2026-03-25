@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS Reading</title>
+    <script src="auth-guard.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --cream: #faf8f5;
+            --warm: #f3ede6;
+            --accent: #4A7C6F;
+            --accent-light: #7FB5A6;
+            --accent-bg: #edf5f0;
+            --text: #3d3530;
+            --text-light: #8a7e76;
+        }
+
+        body {
+            font-family: 'Noto Serif SC', 'Georgia', serif;
+            background: var(--cream);
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        .page {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 40px 24px 60px;
+        }
+
+        .site-header {
+            text-align: center;
+            margin-bottom: 48px;
+            position: relative;
+        }
+
+        .site-header h1 {
+            font-family: 'Playfair Display', 'Noto Serif SC', serif;
+            font-size: 2.6rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .site-header .tagline {
+            color: var(--text-light);
+            font-size: 1rem;
+            letter-spacing: 1px;
+        }
+
+        /* Entry cards */
+        .entry-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr);
+            gap: 28px; max-width: 640px; margin: 0 auto;
+        }
+
+        .entry-card {
+            background: white; border: 1px solid var(--warm); border-radius: 16px;
+            padding: 44px 28px; text-decoration: none; color: var(--text);
+            display: flex; flex-direction: column; align-items: center; gap: 16px;
+            transition: all 0.25s; position: relative; overflow: hidden;
+        }
+        .entry-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: var(--accent-light); transition: background 0.25s;
+        }
+        .entry-card:hover { border-color: var(--accent-light); box-shadow: 0 8px 30px rgba(74,124,111,0.1); transform: translateY(-2px); }
+        .entry-card:hover::before { background: var(--accent); }
+
+        .entry-icon { font-size: 2.2rem; }
+        .entry-title { font-family: 'Playfair Display', 'Noto Serif SC', serif; font-size: 1.3rem; font-weight: 600; }
+        .entry-desc { color: var(--text-light); font-size: 0.85rem; line-height: 1.7; text-align: center; }
+        .entry-action { font-size: 0.8rem; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; }
+
+        .login-link { text-align: center; margin-top: 48px; }
+        .login-link a {
+            color: var(--text-light); text-decoration: none; font-size: 0.85rem;
+            padding: 8px 20px; border: 1px solid var(--warm); border-radius: 20px; transition: all 0.2s;
+        }
+        .login-link a:hover { color: var(--accent); border-color: var(--accent-light); }
+
+        .site-footer { text-align: center; margin-top: 60px; color: var(--text-light); font-size: 0.8rem; opacity: 0.7; }
+
+        @media (max-width: 600px) {
+            .site-header h1 { font-size: 2rem; }
+            .entry-grid { grid-template-columns: 1fr; max-width: 400px; }
+            .entry-card { padding: 36px 24px; }
+            .page { padding: 30px 16px 40px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="site-header">
+            <h1>IELTS Reading</h1>
+            <p class="tagline">雅思阅读真题 · 在线练习与评测</p>
+        </div>
+
+        <div class="entry-grid">
+            <a href="test.html" class="entry-card">
+                <div class="entry-icon">📝</div>
+                <div class="entry-title">在线测试</div>
+                <div class="entry-desc">模拟真实考试环境<br>60分钟限时 · 自动评分</div>
+                <div class="entry-action">Start →</div>
+            </a>
+
+            <a href="test.html?view=history" class="entry-card">
+                <div class="entry-icon">📊</div>
+                <div class="entry-title">历史成绩</div>
+                <div class="entry-desc">查看测试记录<br>成绩趋势与分析</div>
+                <div class="entry-action">View →</div>
+            </a>
+        </div>
+
+        <div class="login-link" id="authArea">
+            <a href="login.html">登录 / 注册</a>
+        </div>
+
+        <div class="site-footer">
+            IELTS Reading Practice System
+        </div>
+    </div>
+
+    <!-- User status -->
+    <script>
+        (function() {
+            const user = JSON.parse(localStorage.getItem('user') || 'null');
+            if (user) {
+                const area = document.getElementById('authArea');
+                const adminLink = user.role === 'admin' ? ' <a href="admin.html">管理后台</a>' : '';
+                area.innerHTML = `<span style="color:var(--text-light);font-size:0.85rem;">${user.username}</span> ` +
+                    `<a href="admin.html">个人中心</a>` + adminLink +
+                    ` <a href="javascript:void(0)" onclick="localStorage.clear();location.reload()">退出</a>`;
+            }
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS Reading - 在线测试</title>
+    <script src="auth-guard.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Raleway:wght@300;400;500;600&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+        :root {
+            --paper: #FDFBF9; --paper-shadow: #E8E4DF; --desk: #EAE6E1;
+            --ink: #171717; --ink-med: #5a5652; --ink-light: #A39E99; --ink-faint: rgba(23,23,23,0.08);
+            --accent: #4A7C6F; --accent-light: #7FB5A6; --accent-faint: rgba(74,124,111,0.15);
+            --font-serif: 'Lora', 'Noto Serif SC', serif;
+            --font-sans: 'Raleway', 'Noto Serif SC', sans-serif;
+            --success: #6b9a7d; --success-bg: #edf5f0; --error: #c47070; --error-bg: #fdf0f0;
+            --warn: #e6a23c;
+        }
+
+        body {
+            font-family: var(--font-sans); color: var(--ink);
+            background: var(--desk); background-image: radial-gradient(circle at 50% 0%, #F5F2EF, var(--desk));
+            min-height: 100vh;
+        }
+
+        /* ===== VIEW 1: Home Page ===== */
+        .home-page { max-width: 800px; margin: 0 auto; padding: 48px 24px; }
+        .home-header { text-align: center; margin-bottom: 36px; }
+        .home-header h1 { font-family: var(--font-serif); font-size: 2rem; font-weight: 500; margin-bottom: 6px; }
+        .home-header .sub { color: var(--ink-light); font-size: 0.9rem; }
+
+        .nav-row { display: flex; justify-content: center; gap: 14px; margin-bottom: 32px; flex-wrap: wrap; }
+        .nav-link {
+            color: var(--ink-light); text-decoration: none; font-size: 0.85rem;
+            padding: 6px 18px; border: 1px solid var(--paper-shadow); border-radius: 16px;
+            transition: all 0.2s; cursor: pointer;
+        }
+        .nav-link:hover { color: var(--accent); border-color: var(--accent-light); }
+        .nav-link.active { color: var(--accent); border-color: var(--accent-light); background: var(--accent-faint); }
+
+        .test-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 16px;
+        }
+        .test-card {
+            background: var(--paper); border: 1px solid var(--paper-shadow); padding: 24px 20px;
+            border-radius: 12px; cursor: pointer; transition: all 0.2s; position: relative;
+        }
+        .test-card:hover { border-color: var(--accent-light); box-shadow: 0 4px 16px rgba(0,0,0,0.05); transform: translateY(-2px); }
+        .test-card .tc-name { font-family: var(--font-serif); font-size: 1.1rem; font-weight: 500; margin-bottom: 8px; }
+        .test-card .tc-meta { font-size: 0.8rem; color: var(--ink-light); display: flex; gap: 12px; }
+        .test-card .tc-badge {
+            position: absolute; top: 12px; right: 12px; font-size: 0.7rem;
+            padding: 2px 8px; border-radius: 10px; background: var(--accent-faint); color: var(--accent);
+        }
+
+        .loading { text-align: center; padding: 40px; color: var(--ink-light); }
+
+        /* History panel */
+        .history-item {
+            background: var(--paper); border: 1px solid var(--paper-shadow); border-radius: 10px;
+            padding: 14px 18px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .history-item .hi-title { font-family: var(--font-serif); font-weight: 500; font-size: 0.95rem; }
+        .history-item .hi-meta { font-size: 0.75rem; color: var(--ink-light); margin-top: 2px; }
+        .history-item .hi-score { font-family: var(--font-serif); font-size: 1.3rem; font-weight: 500; color: var(--accent); }
+        .history-item .hi-band { font-size: 0.8rem; color: var(--ink-light); text-align: right; }
+        .history-empty { text-align: center; color: var(--ink-light); padding: 24px; font-size: 0.9rem; }
+        .history-review-btn {
+            font-size: 0.75rem; color: var(--accent); cursor: pointer; text-decoration: underline;
+            background: none; border: none; font-family: var(--font-sans); margin-top: 4px;
+        }
+
+        /* ===== VIEW 2: Test Page ===== */
+        .test-page { display: none; height: 100vh; flex-direction: column; }
+
+        /* Top bar */
+        .top-bar {
+            position: sticky; top: 0; z-index: 100;
+            background: var(--paper); border-bottom: 1px solid var(--paper-shadow);
+            padding: 10px 24px; display: flex; align-items: center; gap: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .top-bar .back-btn {
+            background: none; border: none; font-family: var(--font-sans); font-size: 0.85rem;
+            color: var(--accent); cursor: pointer; padding: 4px 0; white-space: nowrap;
+        }
+        .top-bar .back-btn:hover { color: #3a6359; }
+        .top-bar .test-title {
+            flex: 1; font-family: var(--font-serif); font-size: 1rem; font-weight: 500;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .top-bar .timer {
+            font-family: var(--font-sans); font-size: 1.1rem; font-weight: 600;
+            letter-spacing: 1px; color: var(--accent); min-width: 60px; text-align: center;
+        }
+        .top-bar .timer.warning { color: var(--warn); }
+        .top-bar .timer.danger { color: var(--error); }
+        .top-bar .progress-text { font-size: 0.82rem; color: var(--ink-light); white-space: nowrap; }
+        .top-bar .progress-text .val { font-weight: 600; color: var(--accent); }
+
+        /* Progress bar */
+        .progress-bar { height: 2px; background: var(--paper-shadow); }
+        .progress-fill { height: 100%; background: var(--accent); transition: width 0.3s; }
+
+        /* Split panel */
+        .split-panel { display: flex; flex: 1; overflow: hidden; }
+
+        /* Passage panel */
+        .passage-panel { flex: 1; display: flex; flex-direction: column; border-right: 1px solid var(--paper-shadow); }
+        .passage-tabs {
+            display: flex; border-bottom: 1px solid var(--paper-shadow); background: var(--paper);
+            padding: 0 16px; flex-shrink: 0;
+        }
+        .passage-tab {
+            padding: 10px 20px; font-size: 0.85rem; color: var(--ink-light); cursor: pointer;
+            border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap;
+            font-family: var(--font-sans); background: none; border-top: none; border-left: none; border-right: none;
+        }
+        .passage-tab:hover { color: var(--ink-med); }
+        .passage-tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+
+        .passage-content {
+            flex: 1; overflow-y: auto; padding: 28px 32px; background: var(--paper);
+        }
+        .passage-title {
+            font-family: var(--font-serif); font-size: 1.4rem; font-weight: 500;
+            margin-bottom: 20px; line-height: 1.4; color: var(--ink);
+        }
+        .passage-text {
+            font-family: var(--font-serif); font-size: 1rem; line-height: 1.9;
+            color: var(--ink-med);
+        }
+        .passage-para { margin-bottom: 16px; position: relative; padding-left: 36px; }
+        .para-label {
+            position: absolute; left: 0; top: 2px;
+            width: 24px; height: 24px; border-radius: 6px;
+            background: var(--accent-faint); color: var(--accent);
+            font-family: var(--font-serif); font-size: 0.8rem; font-weight: 600;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        /* Questions panel */
+        .questions-panel { flex: 1; display: flex; flex-direction: column; }
+        .questions-scroll {
+            flex: 1; overflow-y: auto; padding: 24px 28px; background: var(--paper);
+        }
+
+        /* Question group */
+        .q-group { margin-bottom: 28px; padding-bottom: 24px; border-bottom: 1px solid var(--ink-faint); }
+        .q-group:last-child { border-bottom: none; }
+        .q-group-header {
+            font-size: 0.82rem; color: var(--accent); font-weight: 600;
+            text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;
+        }
+        .q-group-instruction {
+            font-size: 0.88rem; color: var(--ink-med); line-height: 1.6;
+            margin-bottom: 16px; padding: 10px 14px; background: var(--accent-faint);
+            border-radius: 8px; font-style: italic;
+        }
+        .q-group-options-list {
+            font-size: 0.82rem; color: var(--ink-med); margin-bottom: 14px;
+            padding: 8px 14px; background: #f5f3f0; border-radius: 8px; line-height: 1.7;
+        }
+
+        /* Question item */
+        .q-item { display: flex; gap: 10px; margin-bottom: 14px; align-items: flex-start; }
+        .q-num {
+            width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+            background: var(--accent-faint); color: var(--accent);
+            font-size: 0.78rem; font-weight: 600;
+            display: flex; align-items: center; justify-content: center;
+            margin-top: 2px;
+        }
+        .q-num.answered { background: var(--accent); color: white; }
+        .q-num.correct { background: var(--success); color: white; }
+        .q-num.wrong { background: var(--error); color: white; }
+        .q-body { flex: 1; }
+        .q-text { font-size: 0.92rem; color: var(--ink); margin-bottom: 8px; line-height: 1.5; }
+
+        /* Multiple choice options */
+        .q-options { display: grid; gap: 6px; }
+        .q-option {
+            display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+            border: 1px solid var(--ink-faint); border-radius: 8px; cursor: pointer;
+            transition: all 0.15s; font-size: 0.88rem; color: var(--ink);
+        }
+        .q-option:hover { border-color: var(--accent-light); background: var(--accent-faint); }
+        .q-option input[type="radio"] { display: none; }
+        .q-option .radio-dot {
+            width: 18px; height: 18px; border: 1.5px solid var(--ink-light); border-radius: 50%;
+            flex-shrink: 0; position: relative; transition: all 0.15s;
+        }
+        .q-option.selected { border-color: var(--accent); background: var(--accent-faint); }
+        .q-option.selected .radio-dot { border-color: var(--accent); }
+        .q-option.selected .radio-dot::after {
+            content: ''; position: absolute; top: 3px; left: 3px;
+            width: 10px; height: 10px; border-radius: 50%; background: var(--accent);
+        }
+        .q-option.correct-answer { border-color: var(--success); background: var(--success-bg); }
+        .q-option.correct-answer .radio-dot { border-color: var(--success); }
+        .q-option.correct-answer .radio-dot::after {
+            content: ''; position: absolute; top: 3px; left: 3px;
+            width: 10px; height: 10px; border-radius: 50%; background: var(--success);
+        }
+        .q-option.wrong-answer { border-color: var(--error); background: var(--error-bg); }
+        .q-option.wrong-answer .radio-dot { border-color: var(--error); }
+        .q-option.wrong-answer .radio-dot::after {
+            content: ''; position: absolute; top: 3px; left: 3px;
+            width: 10px; height: 10px; border-radius: 50%; background: var(--error);
+        }
+        .q-option.disabled { pointer-events: none; opacity: 0.85; }
+
+        /* Toggle buttons (TFNG / YNNG) */
+        .q-toggle-group { display: flex; gap: 6px; flex-wrap: wrap; }
+        .toggle-btn {
+            padding: 6px 16px; border: 1px solid var(--paper-shadow); border-radius: 20px;
+            font-size: 0.82rem; cursor: pointer; background: var(--paper);
+            color: var(--ink-med); font-family: var(--font-sans); transition: all 0.15s;
+        }
+        .toggle-btn:hover { border-color: var(--accent-light); color: var(--accent); }
+        .toggle-btn.selected { background: var(--accent); color: white; border-color: var(--accent); }
+        .toggle-btn.correct-answer { background: var(--success); color: white; border-color: var(--success); }
+        .toggle-btn.wrong-answer { background: var(--error); color: white; border-color: var(--error); }
+        .toggle-btn.show-correct { border-color: var(--success); color: var(--success); background: var(--success-bg); }
+        .toggle-btn.disabled { pointer-events: none; }
+
+        /* Select (matching) */
+        .q-select {
+            padding: 8px 12px; border: 1px solid var(--paper-shadow); border-radius: 8px;
+            font-size: 0.88rem; font-family: var(--font-sans); color: var(--ink);
+            background: var(--paper); width: 100%; max-width: 400px; cursor: pointer;
+            transition: border-color 0.15s;
+        }
+        .q-select:focus { outline: none; border-color: var(--accent); }
+        .q-select.answered { border-color: var(--accent); }
+        .q-select.correct-answer { border-color: var(--success); background: var(--success-bg); }
+        .q-select.wrong-answer { border-color: var(--error); background: var(--error-bg); }
+        .q-select:disabled { opacity: 0.85; cursor: default; }
+
+        /* Text input (completion) */
+        .q-input {
+            padding: 8px 12px; border: 1px solid var(--paper-shadow); border-radius: 8px;
+            font-size: 0.88rem; font-family: var(--font-sans); color: var(--ink);
+            background: var(--paper); width: 100%; max-width: 300px;
+            transition: border-color 0.15s;
+        }
+        .q-input:focus { outline: none; border-color: var(--accent); }
+        .q-input.answered { border-color: var(--accent); }
+        .q-input.correct-answer { border-color: var(--success); background: var(--success-bg); }
+        .q-input.wrong-answer { border-color: var(--error); background: var(--error-bg); }
+        .q-input:disabled { opacity: 0.85; cursor: default; }
+
+        /* Checkbox (list_selection) */
+        .q-checkbox-group { display: grid; gap: 6px; }
+        .q-checkbox {
+            display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+            border: 1px solid var(--ink-faint); border-radius: 8px; cursor: pointer;
+            transition: all 0.15s; font-size: 0.88rem;
+        }
+        .q-checkbox:hover { border-color: var(--accent-light); }
+        .q-checkbox input[type="checkbox"] { display: none; }
+        .q-checkbox .check-box {
+            width: 18px; height: 18px; border: 1.5px solid var(--ink-light); border-radius: 4px;
+            flex-shrink: 0; position: relative; transition: all 0.15s;
+        }
+        .q-checkbox.selected { border-color: var(--accent); background: var(--accent-faint); }
+        .q-checkbox.selected .check-box { background: var(--accent); border-color: var(--accent); }
+        .q-checkbox.selected .check-box::after {
+            content: ''; position: absolute; top: 2px; left: 5px;
+            width: 5px; height: 9px; border: solid white; border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+        .q-checkbox.disabled { pointer-events: none; opacity: 0.85; }
+
+        /* Review correct answer display */
+        .correct-display {
+            font-size: 0.82rem; color: var(--success); margin-top: 4px;
+            font-weight: 600; padding: 4px 8px; background: var(--success-bg);
+            border-radius: 6px; display: inline-block;
+        }
+
+        /* Submit bar at bottom of questions */
+        .submit-bar {
+            padding: 16px 28px; border-top: 1px solid var(--paper-shadow);
+            background: var(--paper); flex-shrink: 0;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 24px; border: none; border-radius: 20px;
+            font-size: 0.85rem; cursor: pointer; font-weight: 500;
+            font-family: var(--font-sans); transition: all 0.15s;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: #3a6359; }
+        .btn-outline { background: transparent; border: 1px solid var(--accent-light); color: var(--accent); }
+        .btn-outline:hover { background: var(--accent-faint); }
+        .btn-ghost { background: transparent; color: var(--ink-light); }
+        .btn-ghost:hover { color: var(--ink-med); }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .btn-block { width: 100%; justify-content: center; }
+
+        /* Mobile tab toggle */
+        .mobile-toggle {
+            display: none; border-bottom: 1px solid var(--paper-shadow);
+            background: var(--paper); flex-shrink: 0;
+        }
+        .mobile-toggle-inner { display: flex; }
+        .mobile-tab {
+            flex: 1; padding: 10px; text-align: center; font-size: 0.88rem;
+            color: var(--ink-light); cursor: pointer; border-bottom: 2px solid transparent;
+            background: none; border-top: none; border-left: none; border-right: none;
+            font-family: var(--font-sans); transition: all 0.2s;
+        }
+        .mobile-tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+
+        /* ===== VIEW 3: Results Page ===== */
+        .results-page { display: none; max-width: 520px; margin: 60px auto; padding: 20px; }
+        .results-card {
+            background: var(--paper); border: 1px solid var(--paper-shadow); border-radius: 16px;
+            padding: 48px 36px; text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        }
+        .results-card h2 { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 400; margin-bottom: 8px; }
+        .results-band {
+            font-family: var(--font-serif); font-size: 3.6rem; font-weight: 500;
+            color: var(--accent); margin: 16px 0 4px;
+        }
+        .results-band-label { font-size: 0.85rem; color: var(--ink-light); margin-bottom: 16px; }
+        .results-raw {
+            font-family: var(--font-serif); font-size: 1.3rem; color: var(--ink-med); margin-bottom: 20px;
+        }
+        .results-breakdown {
+            text-align: left; background: var(--accent-faint); border-radius: 10px;
+            padding: 14px 18px; margin-bottom: 24px; font-size: 0.85rem; color: var(--ink-med); line-height: 2;
+        }
+        .results-breakdown .rb-row { display: flex; justify-content: space-between; }
+        .results-breakdown .rb-score { font-weight: 600; color: var(--accent); }
+        .results-time {
+            font-size: 0.82rem; color: var(--ink-light); margin-bottom: 24px;
+        }
+        .results-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+        /* ===== Modal ===== */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0; z-index: 900;
+            background: rgba(0,0,0,0.4); backdrop-filter: blur(3px);
+            justify-content: center; align-items: center; padding: 20px;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-box {
+            background: var(--paper); border: 1px solid var(--paper-shadow);
+            border-radius: 16px; padding: 36px 32px; max-width: 400px; width: 90%;
+            text-align: center; box-shadow: 0 16px 40px rgba(0,0,0,0.12);
+        }
+        .modal-box .modal-icon { font-size: 2.4rem; margin-bottom: 12px; }
+        .modal-box h3 {
+            font-family: var(--font-serif); font-size: 1.3rem; font-weight: 500; margin-bottom: 8px;
+        }
+        .modal-box p { color: var(--ink-med); font-size: 0.85rem; line-height: 1.6; margin-bottom: 20px; }
+        .modal-box .modal-info {
+            background: var(--accent-faint); border-radius: 8px; padding: 10px 14px;
+            font-size: 0.8rem; color: var(--ink-med); margin-bottom: 20px; line-height: 1.6;
+        }
+        .modal-actions { display: flex; gap: 10px; }
+        .modal-actions .btn { flex: 1; }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 900px) {
+            .split-panel { flex-direction: column; }
+            .passage-panel { border-right: none; }
+            .passage-panel.hidden { display: none; }
+            .questions-panel.hidden { display: none; }
+            .mobile-toggle { display: block; }
+            .passage-content { padding: 20px 16px; }
+            .questions-scroll { padding: 20px 16px; }
+        }
+        @media (max-width: 600px) {
+            .home-header h1 { font-size: 1.6rem; }
+            .test-grid { grid-template-columns: 1fr; }
+            .home-page { padding: 30px 16px; }
+            .top-bar { padding: 8px 12px; gap: 10px; }
+            .top-bar .test-title { font-size: 0.88rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== VIEW 1: Home Page ===== -->
+<div class="home-page" id="homePage">
+    <div class="home-header">
+        <h1>在线测试</h1>
+        <p class="sub">IELTS Academic Reading Practice</p>
+    </div>
+    <div class="nav-row">
+        <a href="index.html" class="nav-link">&larr; 首页</a>
+        <a class="nav-link" id="historyLink" onclick="toggleHistory()">历史成绩</a>
+    </div>
+    <div class="test-grid" id="testGrid">
+        <div class="loading">加载中...</div>
+    </div>
+
+    <!-- History panel -->
+    <div id="historyPanel" style="display:none; margin-top:24px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <h2 style="font-family:var(--font-serif); font-size:1.3rem; font-weight:500;">历史成绩</h2>
+            <a class="nav-link" onclick="toggleHistory()" style="font-size:0.8rem; cursor:pointer;">关闭</a>
+        </div>
+        <div id="historyList"><div class="loading">加载中...</div></div>
+    </div>
+</div>
+
+<!-- ===== VIEW 2: Test Page ===== -->
+<div class="test-page" id="testPage">
+    <div class="top-bar">
+        <button class="back-btn" onclick="handleBack()">&larr; 返回</button>
+        <span class="test-title" id="testTitle"></span>
+        <span class="timer" id="timerDisplay">60:00</span>
+        <span class="progress-text">已答 <span class="val" id="answeredCount">0</span> / <span class="val" id="totalCount">0</span></span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+    <!-- Mobile toggle -->
+    <div class="mobile-toggle" id="mobileToggle">
+        <div class="mobile-toggle-inner">
+            <button class="mobile-tab active" id="mobilePassageTab" onclick="switchMobileView('passage')">文章</button>
+            <button class="mobile-tab" id="mobileQuestionTab" onclick="switchMobileView('questions')">题目</button>
+        </div>
+    </div>
+
+    <div class="split-panel">
+        <!-- Left: Passages -->
+        <div class="passage-panel" id="passagePanel">
+            <div class="passage-tabs" id="passageTabs"></div>
+            <div class="passage-content" id="passageContent"></div>
+        </div>
+
+        <!-- Right: Questions -->
+        <div class="questions-panel" id="questionsPanel">
+            <div class="questions-scroll" id="questionsScroll"></div>
+            <div class="submit-bar" id="submitBar">
+                <button class="btn btn-primary btn-block" id="submitBtn" onclick="handleSubmit()">提交答案</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== VIEW 3: Results Page ===== -->
+<div class="results-page" id="resultsPage">
+    <div class="results-card">
+        <h2>测试完成</h2>
+        <div class="results-band" id="resultsBand">7.0</div>
+        <div class="results-band-label">Band Score</div>
+        <div class="results-raw" id="resultsRaw">30 / 40</div>
+        <div class="results-breakdown" id="resultsBreakdown"></div>
+        <div class="results-time" id="resultsTime"></div>
+        <div class="results-actions">
+            <button class="btn btn-primary" onclick="startReview()">查看解析</button>
+            <button class="btn btn-outline" onclick="goHome()">返回首页</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Confirm Modal ===== -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box">
+        <div class="modal-icon" id="modalIcon"></div>
+        <h3 id="modalTitle"></h3>
+        <p id="modalMessage"></p>
+        <div class="modal-info" id="modalInfo" style="display:none;"></div>
+        <div class="modal-actions" id="modalActions"></div>
+    </div>
+</div>
+
+<script>
+// ===== State =====
+let testData = null;
+let testList = [];
+let userAnswers = {};    // { 1: "TRUE", 2: "B", 10: "text answer" }
+let currentPassage = 0;
+let startTime = null;
+let timerInterval = null;
+let submitted = false;
+let reviewMode = false;
+let timeLimit = 3600;    // 60 minutes in seconds
+let totalQuestions = 0;
+let currentTestId = null;
+let elapsedSeconds = 0;
+let modalCallback = null;
+
+const API_BASE = '/api';
+
+// ===== Init =====
+function init() {
+    const params = new URLSearchParams(window.location.search);
+    const testId = params.get('id');
+    const view = params.get('view');
+
+    if (testId) {
+        // Direct link to a test - show start modal
+        loadTests().then(() => {
+            showStartModal(testId);
+        });
+    } else if (view === 'history') {
+        loadTests();
+        toggleHistory();
+    } else {
+        loadTests();
+    }
+}
+
+// ===== Load Tests =====
+async function loadTests() {
+    const grid = document.getElementById('testGrid');
+    try {
+        const resp = await fetch('data/index.json');
+        testList = await resp.json();
+        renderTestGrid(testList);
+    } catch (e) {
+        grid.innerHTML = '<div class="loading">无法加载测试列表</div>';
+        console.error('Failed to load tests:', e);
+    }
+}
+
+function renderTestGrid(tests) {
+    const grid = document.getElementById('testGrid');
+    if (!tests || tests.length === 0) {
+        grid.innerHTML = '<div class="loading">暂无可用测试</div>';
+        return;
+    }
+    grid.innerHTML = tests.map(t => `
+        <div class="test-card" onclick="showStartModal('${t.id}')">
+            <div class="tc-name">${t.name || t.id}</div>
+            <div class="tc-meta">
+                <span>${t.questionCount || 40} 题</span>
+                <span>${t.timeLimit ? Math.floor(t.timeLimit / 60) + ' 分钟' : '60 分钟'}</span>
+            </div>
+            ${t.passages ? `<span class="tc-badge">${t.passages} 篇</span>` : ''}
+        </div>
+    `).join('');
+}
+
+// ===== Start Modal =====
+function showStartModal(testId) {
+    currentTestId = testId;
+    const test = testList.find(t => t.id === testId);
+    const name = test ? (test.name || test.id) : testId;
+    const count = test ? (test.questionCount || 40) : 40;
+    const minutes = test ? Math.floor((test.timeLimit || 3600) / 60) : 60;
+
+    showModal({
+        icon: '📝',
+        title: '开始测试',
+        message: name,
+        info: `共 ${count} 题 / ${minutes} 分钟 / 完成后自动评分`,
+        buttons: [
+            { text: '取消', style: 'btn-ghost', action: () => closeModal() },
+            { text: '开始', style: 'btn-primary', action: () => { closeModal(); confirmStart(testId); } }
+        ]
+    });
+}
+
+// ===== Confirm Start =====
+async function confirmStart(testId) {
+    const grid = document.getElementById('testGrid');
+    showView('test');
+
+    try {
+        const resp = await fetch(`data/${testId}.json`);
+        testData = await resp.json();
+    } catch (e) {
+        showView('home');
+        alert('加载测试数据失败');
+        console.error(e);
+        return;
+    }
+
+    // Reset state
+    userAnswers = {};
+    currentPassage = 0;
+    submitted = false;
+    reviewMode = false;
+    elapsedSeconds = 0;
+
+    // Count total questions
+    totalQuestions = 0;
+    testData.passages.forEach(p => {
+        p.questionGroups.forEach(g => {
+            g.questions.forEach(q => { totalQuestions++; });
+        });
+    });
+
+    // Time limit
+    const test = testList.find(t => t.id === testId);
+    timeLimit = (test && test.timeLimit) ? test.timeLimit : (testData.timeLimit || 3600);
+
+    // Render UI
+    document.getElementById('testTitle').textContent = testData.title || testData.name || testId;
+    document.getElementById('totalCount').textContent = totalQuestions;
+    document.getElementById('answeredCount').textContent = '0';
+    document.getElementById('progressFill').style.width = '0%';
+    document.getElementById('submitBar').style.display = '';
+
+    renderPassageTabs();
+    renderPassage(0);
+    renderQuestions(0);
+    startTimer();
+
+    startTime = Date.now();
+}
+
+// ===== Timer =====
+function startTimer() {
+    stopTimer();
+    elapsedSeconds = 0;
+    updateTimerDisplay();
+    timerInterval = setInterval(() => {
+        elapsedSeconds++;
+        updateTimerDisplay();
+        if (elapsedSeconds >= timeLimit) {
+            stopTimer();
+            autoSubmit();
+        }
+    }, 1000);
+}
+
+function stopTimer() {
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+}
+
+function updateTimerDisplay() {
+    const remaining = Math.max(0, timeLimit - elapsedSeconds);
+    const mins = Math.floor(remaining / 60);
+    const secs = remaining % 60;
+    const display = document.getElementById('timerDisplay');
+    display.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+    display.classList.remove('warning', 'danger');
+    if (remaining <= 300) {
+        display.classList.add('danger');
+    } else if (remaining <= 600) {
+        display.classList.add('warning');
+    }
+}
+
+function autoSubmit() {
+    showModal({
+        icon: '⏰',
+        title: '时间到',
+        message: '考试时间已结束，系统将自动提交您的答案。',
+        buttons: [
+            { text: '确定', style: 'btn-primary', action: () => { closeModal(); doSubmit(); } }
+        ]
+    });
+}
+
+// ===== Passage Rendering =====
+function renderPassageTabs() {
+    const tabs = document.getElementById('passageTabs');
+    tabs.innerHTML = testData.passages.map((p, i) => `
+        <button class="passage-tab ${i === 0 ? 'active' : ''}" onclick="switchPassage(${i})">
+            Passage ${i + 1}
+        </button>
+    `).join('');
+}
+
+function switchPassage(index) {
+    currentPassage = index;
+    renderPassage(index);
+    renderQuestions(index);
+
+    document.querySelectorAll('.passage-tab').forEach((tab, i) => {
+        tab.classList.toggle('active', i === index);
+    });
+}
+
+function renderPassage(index) {
+    const passage = testData.passages[index];
+    const content = document.getElementById('passageContent');
+
+    let html = '';
+    if (passage.title) {
+        html += `<div class="passage-title">${escapeHtml(passage.title)}</div>`;
+    }
+
+    html += '<div class="passage-text">';
+    if (passage.paragraphs && Array.isArray(passage.paragraphs)) {
+        passage.paragraphs.forEach((para, i) => {
+            const label = para.label || String.fromCharCode(65 + i);
+            html += `<div class="passage-para">
+                <span class="para-label">${label}</span>
+                ${escapeHtml(para.text || para)}
+            </div>`;
+        });
+    } else if (passage.text) {
+        // Plain text split by double newlines
+        const paragraphs = passage.text.split(/\n\n+/);
+        paragraphs.forEach((para, i) => {
+            const label = String.fromCharCode(65 + i);
+            html += `<div class="passage-para">
+                <span class="para-label">${label}</span>
+                ${escapeHtml(para.trim())}
+            </div>`;
+        });
+    }
+    html += '</div>';
+
+    content.innerHTML = html;
+    content.scrollTop = 0;
+}
+
+// ===== Questions Rendering =====
+function renderQuestions(passageIndex) {
+    const passage = testData.passages[passageIndex];
+    const scroll = document.getElementById('questionsScroll');
+
+    let html = '';
+    passage.questionGroups.forEach(group => {
+        html += renderQuestionGroup(group, passageIndex);
+    });
+
+    scroll.innerHTML = html;
+    scroll.scrollTop = 0;
+}
+
+function renderQuestionGroup(group) {
+    let html = '<div class="q-group">';
+
+    if (group.type) {
+        const typeLabels = {
+            'multiple_choice': 'Multiple Choice',
+            'tfng': 'True / False / Not Given',
+            'ynng': 'Yes / No / Not Given',
+            'matching_headings': 'Matching Headings',
+            'matching_information': 'Matching Information',
+            'matching_features': 'Matching Features',
+            'completion': 'Sentence Completion',
+            'short_answer': 'Short Answer',
+            'summary_completion': 'Summary Completion',
+            'list_selection': 'List Selection'
+        };
+        html += `<div class="q-group-header">${typeLabels[group.type] || group.type}</div>`;
+    }
+
+    if (group.instruction) {
+        html += `<div class="q-group-instruction">${escapeHtml(group.instruction)}</div>`;
+    }
+
+    // For matching types, show option list
+    if (group.options && ['matching_headings', 'matching_information', 'matching_features'].includes(group.type)) {
+        html += '<div class="q-group-options-list">';
+        group.options.forEach(opt => {
+            html += `<div>${escapeHtml(opt.value || opt.label || opt)}</div>`;
+        });
+        html += '</div>';
+    }
+
+    group.questions.forEach(q => {
+        html += renderQuestion(q, group);
+    });
+
+    html += '</div>';
+    return html;
+}
+
+function renderQuestion(q, group) {
+    const num = q.number || q.num;
+    const answer = userAnswers[num];
+    const isAnswered = answer !== undefined && answer !== '' && answer !== null;
+    const type = q.type || group.type;
+
+    let numClass = 'q-num';
+    if (reviewMode) {
+        const correct = checkAnswer(num, q);
+        numClass += correct ? ' correct' : ' wrong';
+    } else if (isAnswered) {
+        numClass += ' answered';
+    }
+
+    let html = `<div class="q-item" id="q-item-${num}">`;
+    html += `<span class="${numClass}">${num}</span>`;
+    html += '<div class="q-body">';
+
+    if (q.text) {
+        html += `<div class="q-text">${escapeHtml(q.text)}</div>`;
+    }
+
+    switch (type) {
+        case 'multiple_choice':
+            html += renderMultipleChoice(q, num);
+            break;
+        case 'tfng':
+            html += renderToggle(q, num, ['TRUE', 'FALSE', 'NOT GIVEN']);
+            break;
+        case 'ynng':
+            html += renderToggle(q, num, ['YES', 'NO', 'NOT GIVEN']);
+            break;
+        case 'matching_headings':
+        case 'matching_information':
+        case 'matching_features':
+            html += renderSelect(q, num, group.options || q.options || []);
+            break;
+        case 'completion':
+        case 'short_answer':
+        case 'summary_completion':
+            html += renderTextInput(q, num);
+            break;
+        case 'list_selection':
+            html += renderCheckboxes(q, num);
+            break;
+        default:
+            html += renderTextInput(q, num);
+    }
+
+    // Review mode: show correct answer
+    if (reviewMode && !checkAnswer(num, q)) {
+        const ca = getCorrectAnswer(q);
+        if (ca) {
+            html += `<div class="correct-display">正确答案: ${escapeHtml(String(ca))}</div>`;
+        }
+    }
+
+    html += '</div></div>';
+    return html;
+}
+
+// ===== Question Type Renderers =====
+
+function renderMultipleChoice(q, num) {
+    const options = q.options || [];
+    const selected = userAnswers[num];
+    let html = '<div class="q-options">';
+
+    options.forEach(opt => {
+        const val = opt.value || opt.label || opt;
+        const label = opt.label || opt.text || opt;
+        const displayText = (opt.value && opt.text) ? `${opt.value}) ${opt.text}` : label;
+
+        let cls = 'q-option';
+        if (reviewMode) {
+            cls += ' disabled';
+            const correctVal = getCorrectAnswer(q);
+            if (val === correctVal) cls += ' correct-answer';
+            if (val === selected && val !== correctVal) cls += ' wrong-answer';
+        } else if (val === selected) {
+            cls += ' selected';
+        }
+
+        html += `<label class="${cls}" onclick="${reviewMode ? '' : `selectOption(${num}, '${escapeJs(val)}')`}">
+            <input type="radio" name="q${num}" value="${escapeHtml(val)}" ${val === selected ? 'checked' : ''} ${reviewMode ? 'disabled' : ''}>
+            <span class="radio-dot"></span>
+            <span>${escapeHtml(displayText)}</span>
+        </label>`;
+    });
+
+    html += '</div>';
+    return html;
+}
+
+function renderToggle(q, num, values) {
+    const selected = userAnswers[num];
+    let html = '<div class="q-toggle-group">';
+
+    values.forEach(val => {
+        let cls = 'toggle-btn';
+        if (reviewMode) {
+            cls += ' disabled';
+            const correctVal = getCorrectAnswer(q);
+            if (val === correctVal && val === selected) cls += ' correct-answer';
+            else if (val === selected && val !== correctVal) cls += ' wrong-answer';
+            else if (val === correctVal) cls += ' show-correct';
+        } else if (val === selected) {
+            cls += ' selected';
+        }
+        html += `<button class="${cls}" onclick="${reviewMode ? '' : `setAnswer(${num}, '${escapeJs(val)}')`}">${val}</button>`;
+    });
+
+    html += '</div>';
+    return html;
+}
+
+function renderSelect(q, num, options) {
+    const selected = userAnswers[num];
+    let cls = 'q-select';
+    if (reviewMode) {
+        const correct = checkAnswer(num, q);
+        cls += correct ? ' correct-answer' : (selected ? ' wrong-answer' : '');
+    } else if (selected) {
+        cls += ' answered';
+    }
+
+    let html = `<select class="${cls}" onchange="${reviewMode ? '' : `setAnswer(${num}, this.value)`}" ${reviewMode ? 'disabled' : ''}>`;
+    html += '<option value="">选择...</option>';
+
+    options.forEach(opt => {
+        const val = opt.value || opt.label || opt;
+        const label = opt.label || opt.text || opt;
+        const displayText = (opt.value && opt.text) ? `${opt.value}. ${opt.text}` : (typeof label === 'string' ? label : val);
+        html += `<option value="${escapeHtml(val)}" ${val === selected ? 'selected' : ''}>${escapeHtml(displayText)}</option>`;
+    });
+
+    html += '</select>';
+    return html;
+}
+
+function renderTextInput(q, num) {
+    const val = userAnswers[num] || '';
+    let cls = 'q-input';
+    if (reviewMode) {
+        const correct = checkAnswer(num, q);
+        cls += correct ? ' correct-answer' : (val ? ' wrong-answer' : '');
+    } else if (val) {
+        cls += ' answered';
+    }
+
+    return `<input type="text" class="${cls}" placeholder="填写答案..."
+        value="${escapeHtml(val)}"
+        oninput="${reviewMode ? '' : `setAnswer(${num}, this.value)`}"
+        ${reviewMode ? 'disabled' : ''}>`;
+}
+
+function renderCheckboxes(q, num) {
+    const options = q.options || [];
+    const selected = userAnswers[num] || [];
+    let html = '<div class="q-checkbox-group">';
+
+    options.forEach(opt => {
+        const val = opt.value || opt.label || opt;
+        const label = opt.label || opt.text || opt;
+        const isChecked = Array.isArray(selected) && selected.includes(val);
+
+        let cls = 'q-checkbox';
+        if (isChecked) cls += ' selected';
+        if (reviewMode) cls += ' disabled';
+
+        html += `<label class="${cls}" onclick="${reviewMode ? '' : `toggleCheckbox(${num}, '${escapeJs(val)}')`}">
+            <input type="checkbox" value="${escapeHtml(val)}" ${isChecked ? 'checked' : ''} ${reviewMode ? 'disabled' : ''}>
+            <span class="check-box"></span>
+            <span>${escapeHtml(typeof label === 'string' ? label : val)}</span>
+        </label>`;
+    });
+
+    html += '</div>';
+    return html;
+}
+
+// ===== Answer Management =====
+function setAnswer(num, value) {
+    if (submitted || reviewMode) return;
+    userAnswers[num] = value;
+    updateProgress();
+    refreshQuestionNum(num);
+}
+
+function selectOption(num, value) {
+    if (submitted || reviewMode) return;
+    userAnswers[num] = value;
+    updateProgress();
+    // Re-render this question's options visually
+    renderQuestions(currentPassage);
+}
+
+function toggleCheckbox(num, value) {
+    if (submitted || reviewMode) return;
+    if (!userAnswers[num]) userAnswers[num] = [];
+    if (!Array.isArray(userAnswers[num])) userAnswers[num] = [userAnswers[num]];
+
+    const idx = userAnswers[num].indexOf(value);
+    if (idx >= 0) {
+        userAnswers[num].splice(idx, 1);
+    } else {
+        userAnswers[num].push(value);
+    }
+    if (userAnswers[num].length === 0) delete userAnswers[num];
+    updateProgress();
+    renderQuestions(currentPassage);
+}
+
+function refreshQuestionNum(num) {
+    const el = document.querySelector(`#q-item-${num} .q-num`);
+    if (el) {
+        const isAnswered = userAnswers[num] !== undefined && userAnswers[num] !== '' && userAnswers[num] !== null;
+        el.classList.toggle('answered', isAnswered);
+    }
+}
+
+function updateProgress() {
+    const answered = Object.keys(userAnswers).filter(k => {
+        const v = userAnswers[k];
+        if (Array.isArray(v)) return v.length > 0;
+        return v !== undefined && v !== '' && v !== null;
+    }).length;
+
+    document.getElementById('answeredCount').textContent = answered;
+    const pct = totalQuestions > 0 ? (answered / totalQuestions * 100) : 0;
+    document.getElementById('progressFill').style.width = pct + '%';
+}
+
+// ===== Submit =====
+function handleSubmit() {
+    const answered = Object.keys(userAnswers).filter(k => {
+        const v = userAnswers[k];
+        if (Array.isArray(v)) return v.length > 0;
+        return v !== undefined && v !== '' && v !== null;
+    }).length;
+    const unanswered = totalQuestions - answered;
+
+    if (unanswered > 0) {
+        showModal({
+            icon: '📋',
+            title: '确认提交',
+            message: `您还有 ${unanswered} 题未作答，确定要提交吗？`,
+            info: `已答 ${answered} / ${totalQuestions} 题`,
+            buttons: [
+                { text: '继续答题', style: 'btn-ghost', action: () => closeModal() },
+                { text: '确认提交', style: 'btn-primary', action: () => { closeModal(); doSubmit(); } }
+            ]
+        });
+    } else {
+        showModal({
+            icon: '✅',
+            title: '确认提交',
+            message: '所有题目已完成，确定提交吗？',
+            buttons: [
+                { text: '再检查', style: 'btn-ghost', action: () => closeModal() },
+                { text: '确认提交', style: 'btn-primary', action: () => { closeModal(); doSubmit(); } }
+            ]
+        });
+    }
+}
+
+function doSubmit() {
+    stopTimer();
+    submitted = true;
+
+    // Calculate score
+    let rawScore = 0;
+    const passageScores = [];
+
+    testData.passages.forEach((passage, pi) => {
+        let passageCorrect = 0;
+        let passageTotal = 0;
+
+        passage.questionGroups.forEach(group => {
+            group.questions.forEach(q => {
+                passageTotal++;
+                const num = q.number || q.num;
+                if (checkAnswer(num, q)) {
+                    rawScore++;
+                    passageCorrect++;
+                }
+            });
+        });
+
+        passageScores.push({ name: `Passage ${pi + 1}`, correct: passageCorrect, total: passageTotal });
+    });
+
+    const bandScore = getBandScore(rawScore);
+    const timeUsed = elapsedSeconds;
+
+    // Save to API
+    saveResult(rawScore, bandScore, passageScores, timeUsed);
+
+    // Show results
+    showResults(rawScore, bandScore, passageScores, timeUsed);
+}
+
+// ===== Score Checking =====
+function checkAnswer(num, q) {
+    const userAns = userAnswers[num];
+    const correctAns = getCorrectAnswer(q);
+
+    if (userAns === undefined || userAns === null || userAns === '') return false;
+    if (correctAns === undefined || correctAns === null) return false;
+
+    // For list_selection (arrays)
+    if (Array.isArray(correctAns)) {
+        if (!Array.isArray(userAns)) return false;
+        if (userAns.length !== correctAns.length) return false;
+        return correctAns.every(c => userAns.includes(c));
+    }
+
+    // String comparison (case-insensitive, trimmed)
+    const user = String(userAns).trim().toLowerCase();
+    const correct = String(correctAns).trim().toLowerCase();
+
+    // Accept multiple correct answers separated by /
+    if (correct.includes('/')) {
+        return correct.split('/').map(s => s.trim()).includes(user);
+    }
+
+    return user === correct;
+}
+
+function getCorrectAnswer(q) {
+    return q.answer || q.correctAnswer || q.correct;
+}
+
+// ===== Band Score Calculation =====
+function getBandScore(raw) {
+    // Academic Reading band score conversion (approximate, based on 40 questions)
+    if (totalQuestions !== 40) {
+        // Scale to 40 if needed
+        raw = Math.round(raw * 40 / totalQuestions);
+    }
+
+    if (raw >= 39) return 9.0;
+    if (raw >= 37) return 8.5;
+    if (raw >= 35) return 8.0;
+    if (raw >= 33) return 7.5;
+    if (raw >= 30) return 7.0;
+    if (raw >= 27) return 6.5;
+    if (raw >= 23) return 6.0;
+    if (raw >= 19) return 5.5;
+    if (raw >= 15) return 5.0;
+    if (raw >= 13) return 4.5;
+    if (raw >= 10) return 4.0;
+    if (raw >= 8) return 3.5;
+    if (raw >= 6) return 3.0;
+    if (raw >= 4) return 2.5;
+    return 2.0;
+}
+
+// ===== Results Display =====
+function showResults(rawScore, bandScore, passageScores, timeUsed) {
+    showView('results');
+
+    document.getElementById('resultsBand').textContent = bandScore.toFixed(1);
+    document.getElementById('resultsRaw').textContent = `${rawScore} / ${totalQuestions}`;
+
+    const breakdown = document.getElementById('resultsBreakdown');
+    breakdown.innerHTML = passageScores.map(ps => `
+        <div class="rb-row">
+            <span>${ps.name}</span>
+            <span class="rb-score">${ps.correct} / ${ps.total}</span>
+        </div>
+    `).join('');
+
+    const mins = Math.floor(timeUsed / 60);
+    const secs = timeUsed % 60;
+    document.getElementById('resultsTime').textContent = `用时 ${mins} 分 ${secs} 秒`;
+}
+
+// ===== Review Mode =====
+function startReview() {
+    reviewMode = true;
+    showView('test');
+
+    document.getElementById('submitBar').style.display = 'none';
+    document.getElementById('timerDisplay').textContent = '解析';
+    document.getElementById('timerDisplay').classList.remove('warning', 'danger');
+
+    renderPassageTabs();
+    renderPassage(0);
+    renderQuestions(0);
+    switchPassage(0);
+}
+
+// ===== Back / Navigation =====
+function handleBack() {
+    if (submitted || reviewMode) {
+        if (reviewMode) {
+            showView('results');
+            reviewMode = false;
+        } else {
+            goHome();
+        }
+        return;
+    }
+
+    showModal({
+        icon: '⚠️',
+        title: '确认退出',
+        message: '测试正在进行中，退出后进度将丢失。',
+        buttons: [
+            { text: '继续答题', style: 'btn-ghost', action: () => closeModal() },
+            { text: '退出', style: 'btn-primary', action: () => { closeModal(); stopTimer(); goHome(); } }
+        ]
+    });
+}
+
+function goHome() {
+    stopTimer();
+    submitted = false;
+    reviewMode = false;
+    testData = null;
+    userAnswers = {};
+    currentTestId = null;
+    showView('home');
+
+    // Clear URL params
+    const url = new URL(window.location);
+    url.searchParams.delete('id');
+    url.searchParams.delete('view');
+    history.replaceState({}, '', url.pathname);
+}
+
+// ===== View Switching =====
+function showView(view) {
+    document.getElementById('homePage').style.display = view === 'home' ? '' : 'none';
+    document.getElementById('testPage').style.display = view === 'test' ? 'flex' : 'none';
+    document.getElementById('resultsPage').style.display = view === 'results' ? '' : 'none';
+}
+
+// ===== Mobile Toggle =====
+function switchMobileView(panel) {
+    const passagePanel = document.getElementById('passagePanel');
+    const questionsPanel = document.getElementById('questionsPanel');
+    const passageTab = document.getElementById('mobilePassageTab');
+    const questionTab = document.getElementById('mobileQuestionTab');
+
+    if (panel === 'passage') {
+        passagePanel.classList.remove('hidden');
+        questionsPanel.classList.add('hidden');
+        passageTab.classList.add('active');
+        questionTab.classList.remove('active');
+    } else {
+        passagePanel.classList.add('hidden');
+        questionsPanel.classList.remove('hidden');
+        passageTab.classList.remove('active');
+        questionTab.classList.add('active');
+    }
+}
+
+// ===== History =====
+let historyVisible = false;
+
+function toggleHistory() {
+    historyVisible = !historyVisible;
+    const panel = document.getElementById('historyPanel');
+    const link = document.getElementById('historyLink');
+
+    if (historyVisible) {
+        panel.style.display = '';
+        link.classList.add('active');
+        loadHistory();
+    } else {
+        panel.style.display = 'none';
+        link.classList.remove('active');
+    }
+}
+
+async function loadHistory() {
+    const list = document.getElementById('historyList');
+    list.innerHTML = '<div class="loading">加载中...</div>';
+
+    try {
+        const token = localStorage.getItem('token');
+        const resp = await fetch(`${API_BASE}/ielts/sessions`, {
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+
+        if (!resp.ok) throw new Error('Failed to load history');
+        const sessions = await resp.json();
+
+        if (!sessions || sessions.length === 0) {
+            list.innerHTML = '<div class="history-empty">暂无测试记录</div>';
+            return;
+        }
+
+        list.innerHTML = sessions.map(s => {
+            const date = new Date(s.createdAt || s.date).toLocaleDateString('zh-CN');
+            const time = new Date(s.createdAt || s.date).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+            return `<div class="history-item">
+                <div>
+                    <div class="hi-title">${escapeHtml(s.testName || s.testId)}</div>
+                    <div class="hi-meta">${date} ${time} / 用时 ${Math.floor((s.timeUsed || 0) / 60)} 分钟</div>
+                </div>
+                <div style="text-align:right;">
+                    <div class="hi-score">Band ${(s.bandScore || 0).toFixed(1)}</div>
+                    <div class="hi-meta">${s.rawScore || 0} / ${s.totalQuestions || 40}</div>
+                </div>
+            </div>`;
+        }).join('');
+    } catch (e) {
+        // Fallback: try localStorage
+        const local = JSON.parse(localStorage.getItem('ielts_history') || '[]');
+        if (local.length === 0) {
+            list.innerHTML = '<div class="history-empty">暂无测试记录</div>';
+            return;
+        }
+        list.innerHTML = local.map(s => {
+            const date = new Date(s.date).toLocaleDateString('zh-CN');
+            return `<div class="history-item">
+                <div>
+                    <div class="hi-title">${escapeHtml(s.testName || s.testId)}</div>
+                    <div class="hi-meta">${date} / 用时 ${Math.floor((s.timeUsed || 0) / 60)} 分钟</div>
+                </div>
+                <div style="text-align:right;">
+                    <div class="hi-score">Band ${(s.bandScore || 0).toFixed(1)}</div>
+                    <div class="hi-meta">${s.rawScore || 0} / ${s.totalQuestions || 40}</div>
+                </div>
+            </div>`;
+        }).join('');
+    }
+}
+
+// ===== Save Result =====
+async function saveResult(rawScore, bandScore, passageScores, timeUsed) {
+    const result = {
+        testId: currentTestId,
+        testName: testData.title || testData.name || currentTestId,
+        rawScore,
+        bandScore,
+        totalQuestions,
+        passageScores,
+        timeUsed,
+        answers: userAnswers,
+        date: new Date().toISOString()
+    };
+
+    // Save to localStorage as fallback
+    const history = JSON.parse(localStorage.getItem('ielts_history') || '[]');
+    history.unshift(result);
+    if (history.length > 50) history.pop();
+    localStorage.setItem('ielts_history', JSON.stringify(history));
+
+    // Try API
+    try {
+        const token = localStorage.getItem('token');
+        await fetch(`${API_BASE}/ielts/sessions`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + token
+            },
+            body: JSON.stringify(result)
+        });
+    } catch (e) {
+        console.warn('Failed to save to API, saved locally:', e);
+    }
+}
+
+// ===== Modal =====
+function showModal({ icon, title, message, info, buttons }) {
+    const overlay = document.getElementById('modalOverlay');
+    document.getElementById('modalIcon').textContent = icon || '';
+    document.getElementById('modalTitle').textContent = title || '';
+    document.getElementById('modalMessage').textContent = message || '';
+
+    const infoEl = document.getElementById('modalInfo');
+    if (info) {
+        infoEl.textContent = info;
+        infoEl.style.display = '';
+    } else {
+        infoEl.style.display = 'none';
+    }
+
+    const actionsEl = document.getElementById('modalActions');
+    // Save callbacks before rendering
+    const callbacks = buttons.map(b => b.action);
+    actionsEl.innerHTML = buttons.map((b, i) => `
+        <button class="btn ${b.style || 'btn-ghost'}" onclick="modalCallbacks[${i}]()">${b.text}</button>
+    `).join('');
+    window.modalCallbacks = callbacks;
+
+    overlay.classList.add('open');
+}
+
+function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    window.modalCallbacks = [];
+}
+
+// Close modal on overlay click
+document.getElementById('modalOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+
+// ===== Utility =====
+function escapeHtml(text) {
+    if (typeof text !== 'string') return text;
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function escapeJs(str) {
+    return String(str).replace(/'/g, "\\'").replace(/"/g, '\\"');
+}
+
+// ===== Keyboard shortcuts =====
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        const modal = document.getElementById('modalOverlay');
+        if (modal.classList.contains('open')) {
+            closeModal();
+        }
+    }
+});
+
+// ===== Start =====
+init();
+</script>
+</body>
+</html>

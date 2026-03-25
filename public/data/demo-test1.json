@@ -1,0 +1,118 @@
+{
+  "id": "demo-test1",
+  "source": "Demo Test",
+  "test": 1,
+  "timeLimit": 1200,
+  "passages": [
+    {
+      "id": "passage1",
+      "title": "The History of Glass",
+      "paragraphs": [
+        {
+          "label": "A",
+          "text": "From our earliest origins, man has been making use of glass. Obsidian — a black volcanic glass — was used for making arrowheads and knives. The earliest known man-made glass dates from around 3500 BC and was found in areas of Mesopotamia and ancient Egypt. These early glass objects were beads, often with a blue or green colour. The first glass vessels were produced about 1500 BC in Egypt and Mesopotamia."
+        },
+        {
+          "label": "B",
+          "text": "For the first 500 years of its existence, glass production was slow and costly. Glass objects were luxury items, available only to the wealthy and powerful. It was the invention of the glass blowing pipe, sometime around 30 BC, that revolutionised the glass industry. This technique made it possible to create glass containers quickly from a small amount of raw material, dramatically reducing costs and making glass available to ordinary people for the first time."
+        },
+        {
+          "label": "C",
+          "text": "The Romans were the first to use glass for windows, initially in the most important buildings in Rome and the most luxurious villas. By the first century AD, glass was being used for a variety of purposes, including jewellery, tableware, and architectural features. Roman glass-makers developed many techniques that are still in use today, including the use of manganese dioxide to create clear glass."
+        },
+        {
+          "label": "D",
+          "text": "After the fall of the Roman Empire, glass-making continued in the Islamic world and in Venice. Venetian glass-makers on the island of Murano became famous throughout Europe for their skill and artistry. They developed many new techniques, such as cristallo — an exceptionally clear glass — and various methods of decorating glass with gold and enamel. The Venetian government tried to keep these techniques secret by confining glass-makers to Murano and threatening severe penalties for anyone who left."
+        },
+        {
+          "label": "E",
+          "text": "The development of lead crystal glass in England in the seventeenth century was a major breakthrough. George Ravenscroft discovered that adding lead oxide to the glass mixture produced a glass with a higher refractive index, making it sparkle more brilliantly than ordinary glass. This type of glass became the standard for fine tableware and decorative objects. Meanwhile, in France, a method of casting large sheets of glass was developed, enabling the production of large mirrors for the first time."
+        },
+        {
+          "label": "F",
+          "text": "The industrial revolution brought dramatic changes to glass production. In 1903, Michael Owens invented an automatic bottle-blowing machine that could produce 2,500 bottles per hour. In the 1950s, Sir Alastair Pilkington developed the float glass process, in which molten glass is floated on a bath of molten tin to produce perfectly flat sheets. This process, still used today, revolutionised the production of window glass and made large, distortion-free windows possible."
+        }
+      ],
+      "questionGroups": [
+        {
+          "type": "tfng",
+          "instruction": "Do the following statements agree with the information given in the passage? Write TRUE if the statement agrees with the information, FALSE if the statement contradicts the information, NOT GIVEN if there is no information on this.",
+          "questions": [
+            {
+              "number": 1,
+              "text": "The earliest man-made glass objects were containers for storing food.",
+              "answer": "FALSE"
+            },
+            {
+              "number": 2,
+              "text": "The glass blowing pipe made glass production cheaper.",
+              "answer": "TRUE"
+            },
+            {
+              "number": 3,
+              "text": "The Romans used manganese dioxide to make glass more colourful.",
+              "answer": "FALSE"
+            },
+            {
+              "number": 4,
+              "text": "Venetian glass-makers were free to travel wherever they wished.",
+              "answer": "FALSE"
+            },
+            {
+              "number": 5,
+              "text": "Lead crystal glass was invented in France.",
+              "answer": "FALSE"
+            }
+          ]
+        },
+        {
+          "type": "matching_headings",
+          "instruction": "Choose the correct heading for each paragraph from the list of headings below.",
+          "headings": [
+            { "id": "i", "text": "The earliest origins of glass" },
+            { "id": "ii", "text": "Glass-making becomes accessible to all" },
+            { "id": "iii", "text": "Roman innovations in glass use" },
+            { "id": "iv", "text": "The secrets of Venetian glass" },
+            { "id": "v", "text": "Scientific advances in England and France" },
+            { "id": "vi", "text": "Mass production of glass" },
+            { "id": "vii", "text": "The decline of glass-making" }
+          ],
+          "questions": [
+            { "number": 6, "text": "Paragraph A", "answer": "i" },
+            { "number": 7, "text": "Paragraph B", "answer": "ii" },
+            { "number": 8, "text": "Paragraph C", "answer": "iii" },
+            { "number": 9, "text": "Paragraph D", "answer": "iv" },
+            { "number": 10, "text": "Paragraph E", "answer": "v" }
+          ]
+        },
+        {
+          "type": "completion",
+          "instruction": "Complete the sentences below. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
+          "wordLimit": 2,
+          "questions": [
+            {
+              "number": 11,
+              "text": "Before man-made glass existed, people used ___ to make tools such as knives.",
+              "answer": "obsidian|volcanic glass"
+            },
+            {
+              "number": 12,
+              "text": "The invention of the ___ around 30 BC made glass production much faster.",
+              "answer": "blowing pipe|glass blowing pipe"
+            },
+            {
+              "number": 13,
+              "text": "George Ravenscroft added ___ to glass to make it sparkle more.",
+              "answer": "lead oxide"
+            },
+            {
+              "number": 14,
+              "text": "The float glass process uses molten ___ to create flat sheets of glass.",
+              "answer": "tin|molten tin"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
